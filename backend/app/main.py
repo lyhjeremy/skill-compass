@@ -234,10 +234,14 @@ def gemini_error_reason(e: Exception) -> str:
 
 
 # ---- tiny in-memory rate limiter ------------------------------------------
-_hits: dict[str, deque] = defaultdict(deque)
-def rate_ok(ip: str, limit: int, window_s: int) -> bool:
+# One window per (client, endpoint). Until 2026-12-05 all endpoints shared one
+# deque per IP while each checked its own limit, so ten saved quizzes or a
+# ten-turn interview used up the resume and study-guide allowance (limit 10)
+# for the next hour.
+_hits: dict[tuple[str, str], deque] = defaultdict(deque)
+def rate_ok(ip: str, bucket: str, limit: int, window_s: int) -> bool:
     now = time.time()
-    q = _hits[ip]
+    q = _hits[(ip, bucket)]
     while q and q[0] < now - window_s:
         q.popleft()
     if len(q) >= limit:
@@ -376,7 +380,7 @@ def quota():
 @app.post("/api/session")
 def log_session(body: SessionIn, request: Request):
     """Log a completed quiz, return the live percentile for its subtopic."""
-    if not rate_ok(client_ip(request), limit=40, window_s=3600):
+    if not rate_ok(client_ip(request), "session", limit=40, window_s=3600):
         return {"ok": False, "reason": "rate-limited", "percentile": None, "cold_start": True}
     if not sb_ready():
         return {"ok": False, "reason": "no-db", "percentile": None, "cold_start": True}
@@ -423,7 +427,7 @@ def aggregates(subtopic: str | None = None):
 
 @app.post("/api/feedback")
 def feedback(body: FeedbackIn, request: Request):
-    if not rate_ok(client_ip(request), limit=20, window_s=3600):
+    if not rate_ok(client_ip(request), "feedback", limit=20, window_s=3600):
         return {"stored": False, "reason": "rate-limited"}
     if not sb_ready():
         return {"stored": False, "reason": "no-db"}
@@ -478,7 +482,7 @@ def analyze_resume(body: ResumeIn, request: Request):
     against the track's own curriculum only — no job-market claim is made here,
     since there is no postings corpus yet to back one honestly.
     """
-    if not rate_ok(client_ip(request), limit=10, window_s=3600):
+    if not rate_ok(client_ip(request), "resume", limit=10, window_s=3600):
         return {"ok": False, "reason": "rate-limited"}
     if not gemini_ready():
         return {"ok": False, "reason": "llm-unavailable"}
@@ -515,7 +519,7 @@ def analyze_resume_image(body: ResumeImageIn, request: Request):
     one OCR pass, the OCR'd text for exactly one matching call, and neither
     the image nor the extracted text is written to Supabase or logged.
     """
-    if not rate_ok(client_ip(request), limit=10, window_s=3600):
+    if not rate_ok(client_ip(request), "resume-image", limit=10, window_s=3600):
         return {"ok": False, "reason": "rate-limited"}
 
     if gemini_ready():
@@ -557,7 +561,7 @@ def interview_turn(body: InterviewIn, request: Request):
     and resends it in full each turn — no server-side session to manage or leak.
     Turn counting (and therefore when the interview ends) is decided by this code,
     never trusted to the model; only the *content* of each turn is generated."""
-    if not rate_ok(client_ip(request), limit=30, window_s=3600):
+    if not rate_ok(client_ip(request), "interview", limit=30, window_s=3600):
         return {"ok": False, "reason": "rate-limited"}
     if not gemini_ready():
         return {"ok": False, "reason": "llm-unavailable"}
@@ -669,7 +673,7 @@ def generate_guide(body: GuideIn, request: Request):
     """A personalized, downloadable Markdown study guide for a whole track —
     grounded in real per-concept quiz results (never fabricated), optionally
     folding in resume/interview context when the visitor has those too."""
-    if not rate_ok(client_ip(request), limit=10, window_s=3600):
+    if not rate_ok(client_ip(request), "guide", limit=10, window_s=3600):
         return {"ok": False, "reason": "rate-limited"}
     if not gemini_ready():
         return {"ok": False, "reason": "llm-unavailable"}
