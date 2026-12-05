@@ -312,7 +312,7 @@
         <div><dt>Result</dt><dd><b>266 of 645</b> questions rewritten by the review pass before shipping; longest-option giveaways down to <b>23%</b> (148), about chance for four options.</dd></div>
         <div><dt>Cost per task</dt><dd>$0 on Gemini's free tier, capped at 1,200 calls a day. Per-call latency for the three model features is not measured: no Gemini key on the machine that ran the evals.</dd></div>
         <div><dt>Main failure</dt><dd>As drafted, <b>415 of 645</b> keys (64%) were option A, and the review pass did not catch it. The app now shuffles options on every showing, and the stored bank was reordered on 5 November to 165, 164, 158 and 158 keys at A to D. <a href="#h-review">Details</a>.</dd></div>
-        <div><dt>Switched off</dt><dd>Percentiles, while the free-tier Supabase project stays paused; item recalibration (planned, not built); human sign-off (every bank still marked pending).</dd></div>
+        <div><dt>Switched off</dt><dd>Percentiles until subtopics collect 30 sessions again (the database was paused from August to 5 December 2026, so the 90-day window restarted empty); item recalibration (planned, not built); human sign-off (every bank still marked pending).</dd></div>
       </dl>
     </section>
 </div>
@@ -517,7 +517,7 @@
       <div><code>R_item = 1500 − 400 · log10(p / (1 − p))</code><span>A question's rating from its prior. p = 0.5 gives 1500.</span></div>
       <div><code>E = 1 / (1 + 10^((R_item − R_you) / 400))</code><span>The chance the model gives you of answering it right.</span></div>
       <div><code>R_you ← R_you + 48 · (correct − E)</code><span>Your update after each answer. Built; it is what the demo uses.</span></div>
-      <div class="planned"><code>K_item = 32 / (1 + n/40)</code><span><b>Planned, not built.</b> Item ratings would move toward real answer rates, in steps that shrink as an item collects n answers. The answer log it needs was being collected until the database paused.</span></div>
+      <div class="planned"><code>K_item = 32 / (1 + n/40)</code><span><b>Planned, not built.</b> Item ratings would move toward real answer rates, in steps that shrink as an item collects n answers. The answer log it needs is being collected again since the database was restored on 5 December 2026.</span></div>
     </div>
 
     <figure class="chart" id="elo-chart">
@@ -559,8 +559,9 @@
       API and checks the response bodies, not just the status codes, because the first
       version of that job passed for three weeks while the database was down. It
       failed, correctly, on every run from 6 August 2026, when the project paused again,
-      until GitHub switched the schedule off for inactivity after the 19 October run. Until
-      someone resumes the project, every subtopic stays at "early data".
+      until GitHub switched the schedule off for inactivity after the 19 October run. The
+      project was restored on 5 December 2026 and the job switched back on. The 90-day
+      window it counts from was empty by then, so every subtopic starts again at "early data".
     </p>
     <figure>
       <img src="dashboard.jpg" width="1485" height="812" loading="lazy"
@@ -672,13 +673,13 @@
     <p>
       Questions ship as static JSON, and scoring, the knowledge map and the diagnosis
       all run in the browser. That is why the demo above works and why the app's checks
-      keep working with the database paused: only percentiles and the model features
+      kept working while the database was paused: only percentiles and the model features
       need the backend.
     </p>
     <dl class="specs">
       <div><dt>Frontend</dt><dd>React, Vite and TypeScript, built to static files on GitHub Pages.</dd></div>
       <div><dt>API</dt><dd>Python FastAPI on a free Hugging Face Space. Percentiles and the three model features only.</dd></div>
-      <div><dt>Session store</dt><dd>Supabase Postgres, free tier, reached through a 40-line standard-library PostgREST client after the official SDK misread the new key format. Paused as of this writing.</dd></div>
+      <div><dt>Session store</dt><dd>Supabase Postgres, free tier, reached through a 40-line standard-library PostgREST client after the official SDK misread the new key format. Paused from August to 5 December 2026, then restored.</dd></div>
       <div><dt>Model features</dt><dd>Gemini 2.5 Flash on the free tier over plain REST, with thinking tokens off so answers aren't cut short.</dd></div>
       <div><dt>Questions</dt><dd>Drafted in difficulty bands, checked by an independent model pass, each tied to a named public source. Curricula referenced against Coursera, edX and Kaplan.</dd></div>
     </dl>
