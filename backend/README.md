@@ -1,6 +1,6 @@
 ---
 title: SkillCompass API
-emoji: # ledger-allow: emoji (Hugging Face Space config field, not decoration)
+emoji: "🧭"  # ledger-allow: emoji (Hugging Face Space config field, not decoration; must be a non-empty string)
 colorFrom: blue
 colorTo: indigo
 sdk: docker
