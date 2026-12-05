@@ -47,6 +47,8 @@ The mock interview (`/api/interview`) runs 6 to 8 text turns pitched at the leve
 
 The study guide (`/api/guide`) is a downloadable Markdown plan for a whole track, built from per-concept quiz results plus the resume and interview context when they exist.
 
+Measured on 5 December 2026, five calls each against the live Space from a laptop (Space awake, short test inputs): median round trip 0.98 s for a text resume report, 1.0 s for one interview turn and 1.9 s for a two-subtopic study guide. Each call costs $0 on the Gemini free tier. Each endpoint has its own per-client hourly limit (10 for the resume report and the guide, 30 interview turns); until 5 December the limits shared one counter, so a ten-turn interview locked a visitor out of the study guide for an hour.
+
 ## Architecture
 
 | Layer | Stack | Runs on |
