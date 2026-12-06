@@ -9,3 +9,5 @@ __pycache__/
 .venv/
 content/_working/
 frontend/public/content/
+.hallmark/
+design.md

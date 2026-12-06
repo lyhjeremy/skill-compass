@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>SkillCompass: turn the skills on your résumé into evidence</title>
 <meta name="description" content="SkillCompass turns each skill on a résumé into a two-minute, six-question check, scores it with Elo arithmetic and shows which concepts held up. Free, no sign-up, $0 a month to run." />
-<meta name="theme-color" content="#E9EAE6" />
+<meta name="theme-color" content="#fcfcfd" />
 <meta property="og:title" content="SkillCompass: can you show it?" />
 <meta property="og:description" content="Every skill a résumé claims becomes a two-minute check. What survives is evidence; what doesn't is the gap." />
 <meta property="og:type" content="website" />
@@ -16,325 +16,98 @@
 <meta property="og:image:alt" content="SkillCompass: can you show it?" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-<style>
-  /* Ledger, workshop family. Self-hosted fonts; this page makes no third-party request. */
-  @font-face{font-family:"IBM Plex Sans Condensed";src:url("../fonts/IBMPlexSansCondensed-600.woff2")format("woff2");font-weight:600;font-display:swap}
-  @font-face{font-family:"IBM Plex Sans";src:url("../fonts/IBMPlexSans-400.woff2")format("woff2");font-weight:400;font-display:swap}
-  @font-face{font-family:"IBM Plex Sans";src:url("../fonts/IBMPlexSans-600.woff2")format("woff2");font-weight:600;font-display:swap}
-  @font-face{font-family:"IBM Plex Mono";src:url("../fonts/IBMPlexMono-400.woff2")format("woff2");font-weight:400;font-display:swap}
-  @font-face{font-family:"IBM Plex Mono";src:url("../fonts/IBMPlexMono-600.woff2")format("woff2");font-weight:600;font-display:swap}
-
-  :root {
-    --paper: #E9EAE6; --panel: #F2F3EF; --ink: #191B1A; --ink-2: #4B504D;
-    --rule: #C3C6C1; --edge: #727773;
-    --signal: #2F6243;   /* green: links, actions, "strong", a right answer */
-    --signal-2: #7C5A26; /* amber: "shaky", a wrong answer, planned-not-built */
-    --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
-    --body: "IBM Plex Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #161817; --panel: #1F2220; --ink: #E3E5E1; --ink-2: #A0A6A1;
-      --rule: #373B38; --edge: #686E6A; --signal: #7DC096; --signal-2: #CBA668;
-    }
-  }
-
-  *, *::before, *::after { box-sizing: border-box; border-radius: 0; }
-  body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font: 400 17.5px/1.62 var(--body); -webkit-font-smoothing: antialiased;
-  }
-  img { max-width: 100%; height: auto; display: block; }
-  a { color: var(--signal); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:hover { color: var(--ink); }
-  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
-  strong { font-weight: 600; color: var(--ink); }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
-  .num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-  /* spec-sheet masthead */
-  .masthead {
-    margin-top: 24px; border: 1px solid var(--edge); padding: 10px 14px;
-    display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap;
-  }
-  .logo { font: 600 19px/1.2 var(--display); }
-  .tagline { font: 400 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); }
-
-  /* hero */
-  .hero { padding: 52px 0 18px; display: grid; gap: 36px; }
-  @media (min-width: 900px) { .hero { grid-template-columns: 1.35fr 1fr; align-items: start; } }
-  .kicker { font: 600 13px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--signal); margin: 0 0 14px; }
-  h1 { font: 600 clamp(40px, 6.4vw, 74px)/1 var(--display); letter-spacing: -.02em; margin: 0; max-width: 15ch; }
-  h1 span { display: block; color: var(--ink-2); }
-  .lede { font-size: 19.5px; color: var(--ink-2); margin: 24px 0 0; max-width: 54ch; }
-  .lede strong { color: var(--ink); }
-  .cta { display: flex; gap: 10px 22px; flex-wrap: wrap; align-items: center; margin-top: 28px; }
-  .btn {
-    display: inline-block; padding: 12px 22px; font: 600 16px/1.2 var(--body); text-decoration: none;
-    background: var(--signal); color: var(--paper); border: 1px solid var(--signal); cursor: pointer;
-  }
-  .btn:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .btn.ghost { background: transparent; color: var(--ink); border-color: var(--edge); }
-  .btn.ghost:hover { border-color: var(--ink); background: var(--panel); color: var(--ink); }
-
-  .sheet { border: 1px solid var(--edge); background: var(--panel); }
-  .sheet-head { padding: 8px 14px; border-bottom: 1px solid var(--edge); font: 600 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
-  .sheet dl { margin: 0; }
-  .sheet dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
-  .sheet dl div:last-child { border-bottom: 0; }
-  .sheet dt { font-size: 14.5px; color: var(--ink-2); }
-  .sheet dd { margin: 0; font: 600 20px/1.2 var(--mono); letter-spacing: -.02em; text-align: right; white-space: nowrap; }
-  .sheet dd small { font-size: 13px; font-weight: 400; color: var(--ink-2); letter-spacing: 0; }
-
-  .status { margin: 18px 0 0; border: 1px solid var(--edge); }
-  .status h2 { max-width: none; font: 600 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--signal-2); margin: 0; padding: 8px 14px; border-bottom: 1px solid var(--rule); }
-  .status ul { margin: 0; padding: 4px 14px 6px; list-style: none; }
-  .status li { padding: 8px 0; border-bottom: 1px dashed var(--rule); font-size: 15.5px; color: var(--ink-2); }
-  .status li:last-child { border-bottom: 0; }
-  .status b { color: var(--ink); font-weight: 600; }
-  .glance dl { margin: 0; padding: 2px 14px 4px; }
-  .glance dl div { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 2px 12px; padding: 8px 0; border-bottom: 1px dashed var(--rule); }
-  .glance dl div:last-child { border-bottom: 0; }
-  .glance dt { font: 600 11.5px/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding-top: 1px; }
-  .glance dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-  .glance h2 { color: var(--signal); }
-  @media (min-width: 900px) { .glance { grid-column: 1 / -1; margin-top: 0; } .glance dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } }
-  @media (max-width: 420px) { .glance dl div { grid-template-columns: minmax(0, 1fr); } }
-
-  /* numbered sections */
-  main { counter-reset: sec; }
-  .sec { counter-increment: sec; padding: 64px 0 8px; border-top: 1px solid var(--rule); margin-top: 56px; display: grid; gap: 0 28px; }
-  @media (min-width: 900px) { .sec { grid-template-columns: 72px minmax(0, 1fr); } }
-  .sec::before { content: counter(sec, decimal-leading-zero); font: 600 14px/1 var(--mono); color: var(--signal); padding-top: 9px; margin-bottom: 10px; }
-  .sec > * { grid-column: 1 / -1; }
-  @media (min-width: 900px) { .sec > * { grid-column: 2; } }
-  .label { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--ink-2); margin: 0 0 8px; }
-  h2 { font: 600 clamp(28px, 3.6vw, 40px)/1.08 var(--display); letter-spacing: -.015em; margin: 0 0 18px; max-width: 24ch; }
-  h3 { font: 600 20px/1.2 var(--display); margin: 0 0 6px; }
-  p { margin: 0 0 16px; max-width: 66ch; }
-  .sec p { color: var(--ink-2); }
-  .sec p strong { color: var(--ink); }
-
-  figure { margin: 26px 0 0; }
-  figure img { border: 1px solid var(--rule); background: var(--panel); }
-  figcaption { margin-top: 9px; font: 400 13px/1.5 var(--mono); color: var(--ink-2); max-width: 80ch; }
-  .pair { display: grid; gap: 22px; margin-top: 26px; }
-  @media (min-width: 760px) { .pair { grid-template-columns: 1fr 1fr; } }
-  .pair figure { margin: 0; }
-
-  .quote { margin: 26px 0 0; border: 1px solid var(--edge); padding: 16px 18px; max-width: 70ch; }
-  .quote p { margin: 0 0 8px; color: var(--ink); font-size: 17.5px; }
-  .quote cite { font: 400 12px/1.4 var(--mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-
-  /* ---------- 01 the demo ---------- */
-  .demo { border: 1px solid var(--edge); background: var(--panel); margin-top: 22px; }
-  .demo-head { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 8px 14px; border-bottom: 1px solid var(--edge); font: 600 11.5px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
-  .demo-body { display: grid; }
-  @media (min-width: 900px) { .demo-body { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .demo-side { border-left: 1px solid var(--rule); } }
-  .demo-q { padding: 18px 18px 20px; min-height: 380px; }
-  .demo-side { padding: 16px 16px 18px; border-top: 1px solid var(--rule); }
-  @media (min-width: 900px) { .demo-side { border-top: 0; } }
-  .q-meta { font: 400 12.5px/1.4 var(--mono); color: var(--ink-2); margin: 0 0 10px; }
-  .q-stem { font-size: 18px; color: var(--ink); margin: 0 0 16px; max-width: none; }
-  .opts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .opt {
-    width: 100%; text-align: left; display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: start;
-    padding: 10px 12px; font: 400 16px/1.45 var(--body); color: var(--ink);
-    background: var(--paper); border: 1px solid var(--edge); cursor: pointer;
-  }
-  .opt:hover:not(:disabled) { border-color: var(--ink); }
-  .opt:disabled { cursor: default; color: var(--ink-2); }
-  .opt .k { font: 600 14px/1.6 var(--mono); color: var(--ink-2); }
-  .opt.right { border: 2px solid var(--signal); color: var(--ink); }
-  .opt.right .k { color: var(--signal); }
-  .opt.wrong { border: 2px dashed var(--signal-2); color: var(--ink); }
-  .opt.wrong .k { color: var(--signal-2); }
-  .reveal { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 14px; }
-  .reveal .verdict { font: 600 14px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
-  .reveal .verdict.r { color: var(--signal); } .reveal .verdict.w { color: var(--signal-2); }
-  .reveal p { font-size: 16px; max-width: none; color: var(--ink-2); margin-bottom: 8px; }
-  .reveal .src { font: 400 13px/1.45 var(--mono); color: var(--ink-2); }
-  .reveal .btn { margin-top: 8px; }
-  .route-note { font: 400 14px/1.5 var(--mono); color: var(--ink); border: 1px dashed var(--edge); padding: 10px 12px; margin: 14px 0 0; }
-  .side-h { font: 600 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); margin: 0 0 4px; }
-  .big { font: 600 40px/1 var(--mono); letter-spacing: -.03em; margin: 2px 0 2px; }
-  .big-sub { font: 400 13px/1.45 var(--mono); color: var(--ink-2); margin: 0 0 10px; max-width: none; }
-  .trace svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .axis text, .tick-l { font: 400 10.5px var(--mono); fill: var(--ink-2); }
-  .gridline { stroke: var(--rule); stroke-width: 1; }
-  .tline { fill: none; stroke: var(--ink); stroke-width: 1.6; }
-  .pt-r { fill: var(--signal); } .pt-w { fill: var(--paper); stroke: var(--signal-2); stroke-width: 2; }
-  .pt-s { fill: var(--ink); }
-  .concepts { list-style: none; margin: 14px 0 0; padding: 0; font-size: 14.5px; }
-  .concepts li { display: grid; grid-template-columns: 14px 1fr auto; gap: 9px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
-  .concepts li:last-child { border-bottom: 0; }
-  .concepts i { width: 12px; height: 12px; display: block; border: 1.5px dashed var(--edge); }
-  .concepts .strong i { background: var(--signal); border: 0; }
-  .concepts .shaky i { background: var(--signal-2); border: 0; }
-  .concepts .missed i { background: var(--ink); border: 0; }
-  .concepts b { font: 400 12px/1 var(--mono); color: var(--ink-2); }
-  .concepts .strong span, .concepts .shaky span, .concepts .missed span { color: var(--ink); }
-  .demo-foot { padding: 9px 14px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--ink-2); }
-  .demo-foot p { margin: 0; max-width: none; color: var(--ink-2); }
-
-  /* ---------- 05 the arithmetic ---------- */
-  .formulae { margin: 22px 0 6px; border: 1px solid var(--edge); }
-  .formulae div { display: grid; gap: 2px 18px; padding: 11px 14px; border-bottom: 1px solid var(--rule); }
-  .formulae div:last-child { border-bottom: 0; }
-  @media (min-width: 760px) { .formulae div { grid-template-columns: minmax(0, 23rem) 1fr; } }
-  .formulae code { font: 400 15px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
-  .formulae span { font-size: 14.5px; color: var(--ink-2); }
-  .formulae .planned code, .formulae .planned span b { color: var(--signal-2); }
-  .formulae .planned span b { font-weight: 600; }
-
-  .chart { border: 1px solid var(--edge); background: var(--panel); margin-top: 22px; }
-  .chart-head { padding: 12px 14px 4px; }
-  .chart-title { font: 600 19px/1.25 var(--display); margin: 0 0 4px; max-width: none; color: var(--ink); }
-  .chart-sub { font-size: 14.5px; margin: 0; color: var(--ink-2); max-width: 70ch; }
-  .chart-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 10px; font: 400 13.5px/1.4 var(--mono); color: var(--ink-2); }
-  .chart-ctl input[type=range] { width: min(260px, 100%); accent-color: var(--signal); }
-  .seg { display: inline-flex; border: 1px solid var(--edge); }
-  .seg button { font: 400 13px/1 var(--mono); padding: 8px 10px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
-  .seg button + button { border-left: 1px solid var(--edge); }
-  .seg button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
-  .chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
-  .chart-body { padding: 8px 10px 4px; }
-  .readout { padding: 8px 14px 12px; font: 400 14px/1.5 var(--mono); color: var(--ink); min-height: 3.2em; }
-  .readout b { font-weight: 600; }
-  .c-up { stroke: var(--signal); } .c-dn { stroke: var(--signal-2); }
-  .c-line { fill: none; stroke-width: 2.2; }
-  .c-lab { font: 600 12px var(--mono); }
-  .c-lab.up { fill: var(--signal); } .c-lab.dn { fill: var(--signal-2); }
-  .hist { fill: var(--edge); }
-  .cursor { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
-  .zero { stroke: var(--ink-2); stroke-width: 1; }
-
-  /* ---------- 07 coverage ---------- */
-  .cov { width: 100%; border-collapse: collapse; font-size: 15px; }
-  .cov th, .cov td { padding: 6px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
-  .cov thead th { font: 600 11.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-  .cov td.n { font-family: var(--mono); text-align: right; white-space: nowrap; width: 1%; color: var(--ink); }
-  .cov td.bar { width: 50%; }
-  .cov .name { color: var(--ink); }
-  .cov tr.none .name, .cov tr.none td.n { color: var(--ink-2); }
-  .track { position: relative; height: 12px; border: 1px solid var(--edge); }
-  .track i { position: absolute; inset: 0 auto 0 0; background: var(--signal); }
-  .cov tbody tr:hover td { background: var(--paper); }
-  .cov-more { padding: 10px 14px 12px; display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; font-size: 14.5px; color: var(--ink-2); }
-  .tablewrap { overflow-x: auto; margin: 18px 0; }
-  .rev td { vertical-align: top; font-size: 14.5px; color: var(--ink-2); }
-  .rev td:first-child { color: var(--ink); width: 26%; }
-  .rev th.n { text-align: right; }
-  .keybars { position: relative; border: 1px solid var(--edge); background: var(--panel); padding: 14px 14px 8px; }
-  .kb { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) 3rem; gap: 10px; align-items: center; padding: 5px 0; }
-  .kl, .kn { font: 600 15px/1 var(--mono); color: var(--ink); }
-  .kn { text-align: right; }
-  .kt { position: relative; height: 18px; background: var(--paper); }
-  .kf { position: absolute; inset: 0 auto 0 0; background: var(--signal-2); }
-  .kt::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: 25%; border-left: 1.5px dashed var(--ink); }
-  .kc .kt { background: transparent; height: 14px; }
-  .kc .kt::after { top: -6px; bottom: 6px; }
-  .kg { margin: 6px 0 2px; font: 600 12px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2, var(--ink)); }
-  .kg + .kb { padding-top: 2px; }
-  .kcl { position: absolute; left: calc(25% + 6px); top: 0; white-space: nowrap; font: 400 12px/1 var(--mono); color: var(--ink-2); }
-  @media (max-width: 560px) { .cov td.bar { width: 34%; } .cov th, .cov td { padding: 6px 8px; } .cov { font-size: 14px; } }
-
-  .specs { margin: 22px 0 0; border-top: 1px solid var(--edge); }
-  .specs div { display: grid; gap: 2px 24px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-  @media (min-width: 760px) { .specs div { grid-template-columns: 11rem 1fr; } }
-  .specs dt { font: 600 12px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-  .specs dd { margin: 0; font-size: 16px; color: var(--ink-2); }
-
-  .close { padding: 72px 0 30px; border-top: 1px solid var(--rule); margin-top: 64px; }
-  .close h2 { max-width: 20ch; }
-  footer { border-top: 1px solid var(--rule); padding: 22px 0 60px; font-size: 14.5px; color: var(--ink-2); }
-  footer p { margin: 0 0 6px; max-width: none; }
-  footer a { color: var(--ink-2); }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-  @media (max-width: 560px) {
-    body { font-size: 16.5px; }
-    .lede { font-size: 18px; }
-    .demo-q { min-height: 0; padding: 16px 14px; }
-    .q-stem { font-size: 17px; }
-  }
-</style>
+<link rel="preload" href="../fonts/Sora-var.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="writeup.css" />
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 </head>
-<body>
-<div class="wrap">
-
-<header class="masthead">
-  <span class="logo">SkillCompass</span>
-  <span class="tagline">Skill checks · beta · product overview</span>
+<body class="fam-workshop">
+<a class="skip" href="#main">Skip to the write-up</a>
+<div class="banner"><div class="container"><span>A project by <a href="https://lyhjeremy.com/">Jeremy Lee</a>, AI engineer</span><a href="https://lyhjeremy.com/projects/">All 37 projects</a></div></div>
+<header class="topbar">
+  <div class="container">
+    <a class="brand" href="#top">SkillCompass</a>
+    <nav class="chapters" aria-label="Chapters">
+      <a href="#try">Try it</a>
+      <a href="#findings">Findings</a>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <div class="bar-end"><button type="button" id="theme-toggle" hidden>Dark</button><a class="btn small" href="../">Open the app</a></div>
+  </div>
 </header>
 
-<div class="hero">
-  <div>
-    <p class="kicker">Two minutes per skill, no sign-up</p>
-    <h1>Your résumé says SQL. <span>Can you show it?</span></h1>
-    <p class="lede">
-      SkillCompass turns each skill a résumé claims into a check of one placement
-      question and six more. It scores the answers with <strong>Elo arithmetic</strong>,
-      cites the source behind every question, and hands back a map of which concepts
-      held up and which didn't. It runs for <strong>$0 a month</strong>.
-      Before any question shipped, an independent review pass rewrote
-      <strong>266 of the 645</strong> drafts.
-    </p>
-    <div class="cta">
-      <a class="btn" href="../">Take a 2-minute check</a>
-      <a href="#try">Or try one here first</a>
-      <a href="https://github.com/lyhjeremy/skill-compass">Read the code</a>
+<main id="main">
+<div class="container" id="top">
+  <div class="hero">
+    <div class="stage">
+      <div>
+        <h1>Your résumé says SQL. Can you show it?</h1>
+        <p class="lead">A seven-question check for any résumé skill, scored like a chess rating.</p>
+        <div class="actions">
+          <a class="btn primary" href="../">Take a 2-minute check</a>
+          <a href="#try">Try one here</a>
+          <a href="https://github.com/lyhjeremy/skill-compass">Read the code</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="hero-results.jpg" width="700" height="715" fetchpriority="high" alt="A finished check on Model evaluation scoring 6 out of 6, above a knowledge map of eight concepts colored strong or left dashed as not yet tested." />
+        <figcaption>A finished check: the score, then the map of which concepts held up.</figcaption>
+      </figure>
     </div>
   </div>
 
-  <div>
-    <div class="sheet">
-      <div class="sheet-head">What exists today</div>
-      <dl>
-        <div><dt>Questions</dt><dd>645</dd></div>
-        <div><dt>Concepts they test</dt><dd>230</dd></div>
-        <div><dt>Subtopics with a live bank</dt><dd>29 <small>of 385</small></dd></div>
-        <div><dt>Fields with any live subtopic</dt><dd>5 <small>of 46</small></dd></div>
-        <div><dt>Career tracks complete</dt><dd>4 <small>of 117</small></dd></div>
-        <div><dt>Running cost</dt><dd>$0<small>/month</small></dd></div>
-      </dl>
-    </div>
-
-  </div>
-
-  <section class="status glance" aria-labelledby="status-h">
-      <h2 id="status-h">At a glance, 5 November 2026</h2>
-      <dl>
-        <div><dt>Works now</dt><dd>The check itself: placement, six questions, Elo scoring and the knowledge map all run in the browser with no server. The demo below is the real bank and code.</dd></div>
-        <div><dt>Eval set</dt><dd>The 645 shipped questions, each paired with its draft (650 drafted, 5 never reviewed or shipped). Banks frozen in <span class="mono">content/</span>.</dd></div>
-        <div><dt>Baseline</dt><dd>The drafting pass alone: in 37% of drafts (241) the right answer was the longest option.</dd></div>
-        <div><dt>Result</dt><dd><b>266 of 645</b> questions rewritten by the review pass before shipping; longest-option giveaways down to <b>23%</b> (148), about chance for four options.</dd></div>
-        <div><dt>Cost per task</dt><dd>$0 on Gemini's free tier, capped at 1,200 calls a day. Per-call latency for the three model features is not measured: no Gemini key on the machine that ran the evals.</dd></div>
-        <div><dt>Main failure</dt><dd>As drafted, <b>415 of 645</b> keys (64%) were option A, and the review pass did not catch it. The app now shuffles options on every showing, and the stored bank was reordered on 5 November to 165, 164, 158 and 158 keys at A to D. <a href="#h-review">Details</a>.</dd></div>
-        <div><dt>Switched off</dt><dd>Percentiles until subtopics collect 30 sessions again (the database was paused from August to 5 December 2026, so the 90-day window restarted empty); item recalibration (planned, not built); human sign-off (every bank still marked pending).</dd></div>
-      </dl>
+  <div class="brief">
+    <section aria-labelledby="b1">
+      <h2 id="b1">What it does</h2>
+      <ul>
+        <li>One placement question picks the difficulty, then <b>six questions</b> measure the skill.</li>
+        <li>Each answer moves your rating <b>Elo-style</b>, by how hard the question was.</li>
+        <li>You get a <b>map of the concepts</b> that held up, and the source behind every answer.</li>
+        <li>645 questions on 230 concepts, 4 of 117 career tracks complete, <b>$0 a month</b> to run.</li>
+      </ul>
     </section>
+    <section class="lead-card" aria-labelledby="b2">
+      <h2 id="b2">What the evals found</h2>
+      <figure class="mini">
+        <p class="mini-t">Right answer at option A, all 645 questions</p>
+        <ul class="rows"><li class="lo" data-tip="415 of 645 drafted questions had A as the right answer" tabindex="0"><span class="bl">Drafted</span><span class="bt ref" style="--w:64.3%;--ref:25%"><span class="bf"></span></span><span class="bv">64%</span></li><li class="hi" data-tip="165 of 645 after the 5 November reorder" tabindex="0"><span class="bl">Now</span><span class="bt ref" style="--w:25.6%;--ref:25%"><span class="bf"></span></span><span class="bv">26%</span></li></ul>
+      </figure>
+      <ul>
+        <li><span class="n">64% to 26%</span>right answers at A: a bias the review pass missed, now fixed</li>
+        <li><span class="n">266 of 645</span>drafted questions rewritten by an independent review pass</li>
+        <li><span class="n">37% to 23%</span>questions where the longest option was the right one</li>
+      </ul>
+    </section>
+    <section aria-labelledby="b3">
+      <h2 id="b3">How to use it</h2>
+      <ol>
+        <li>Pick a topic, or paste a résumé to get a list of skills to check.</li>
+        <li>Answer the placement question, then six more. About two minutes.</li>
+        <li>Read the map and retake the weak concepts. No sign-up, nothing to install.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="status" aria-labelledby="status-h">
+    <div class="status-head"><h2 id="status-h">What works right now</h2><p id="status-when">As of 5 December 2026</p></div>
+    <ul>
+      <li><span class="st">Quiz, scoring and map</span><span>Run in your browser, with no server.</span></li>
+      <li><span class="st" id="st-db">Answer log</span><span id="st-db-t">Database restored on 5 December 2026.</span></li>
+      <li><span class="st wait">Percentiles</span><span>Early data: each topic needs 30 sessions first.</span></li>
+      <li><span class="st off" id="st-llm">Résumé reader and mock interview</span><span id="st-llm-t">Paused while the model key is replaced. The quiz does not use it.</span></li>
+    </ul>
+  </section>
 </div>
 
-<main>
-
-<!-- 01 -->
-<section class="sec" id="try" aria-labelledby="h-try">
-  <div>
-    <p class="label">Try it</p>
-    <h2 id="h-try">The check, running on this page</h2>
-    <p>
-      These are the real Model evaluation questions, with the app's own routing and
-      scoring copied in. The first question is the placement item, the one closest to
-      median difficulty. Get it wrong and the set comes from the easy end of the bank;
-      get it right in under 20 seconds and it comes from the hard end; right but slower
-      and you get the middle. Your rating then moves after each of the six answers.
-      Nothing is stored or sent.
-    </p>
-
+<section id="try" aria-labelledby="h-try">
+  <div class="container">
+    <div class="sec-head">
+      <h2 id="h-try">Try the check on this page</h2>
+      <p>These are the real Model evaluation questions, with the app’s routing and scoring copied in. Get the first one wrong and the set comes from the easy end; right in under 20 seconds and it comes from the hard end. Nothing is stored or sent.</p>
+    </div>
     <div class="demo" id="demo">
-      <div class="demo-head"><span>Model evaluation · 20 questions in the bank</span><span id="demo-step">Placement</span></div>
+      <div class="demo-head"><span>Model evaluation, 20 questions in the bank</span><span id="demo-step">Placement</span></div>
       <div class="demo-body">
         <div class="demo-q" id="demo-q" aria-live="polite">
           <noscript><p>The demo needs JavaScript. The <a href="../">app itself</a> is the same check.</p></noscript>
@@ -347,361 +120,249 @@
           <ul class="concepts" id="demo-concepts" aria-label="Concepts in this topic and how your answers left them"></ul>
         </div>
       </div>
-      <div class="demo-foot"><p>Green: strong, every answer on that concept right. Amber: shaky, some right. Ink: missed. Dashed: not tested yet. These are the rules the app's knowledge map uses.</p></div>
+      <div class="demo-foot"><p>Blue square: strong, every answer on that concept right. Amber: shaky, some right. Dark: missed. Dashed: not tested yet. These are the rules the app’s knowledge map uses.</p></div>
     </div>
   </div>
 </section>
 
-<!-- 02 -->
-<section class="sec" aria-labelledby="h-resume">
-  <div>
-    <p class="label">From claim to evidence</p>
-    <h2 id="h-resume">Paste a résumé and get a list of things to verify</h2>
-    <p>
-      A career track is a job broken into six topics. Open one and it starts at zero:
-      nothing assessed, and here are the six things this role wants evidence of. Paste a
-      résumé, or photograph one, and SkillCompass reads it against that track's
-      curriculum and badges the topics your experience claims. Each badge comes with a
-      <strong>Verify</strong> button, because a line on a CV is still only a claim.
-    </p>
-    <div class="pair">
-      <figure>
-        <img src="track.jpg" width="1485" height="812" loading="lazy"
-          alt="The Data Analyst career track page reading 0 of 6 topics assessed, with a résumé paste box, an upload button, a privacy note, and a Your biggest gaps panel listing the six untested subtopics." />
-        <figcaption>A track opened cold: 0 of 6 assessed.</figcaption>
-      </figure>
-      <figure>
-        <img src="resume.jpg" width="1485" height="812" loading="lazy"
-          alt="A track page showing a parsed résumé with extracted skill chips including SQL, Tableau, Excel, Redshift and window functions, above six track subtopics each badged From resume with a Verify button." />
-        <figcaption>Ten skills read off a résumé; six topics waiting to be checked.</figcaption>
-      </figure>
+<section id="findings" aria-labelledby="h-findings">
+  <div class="container">
+    <div class="sec-head">
+      <h2 id="h-findings">What the evals found</h2>
+      <p>A model drafted every question and a second, independent pass reviewed it. Both versions are kept, so the review can be read as a diff: <span class="mono">eval/review_pass.py</span> pairs all 645 shipped questions with their drafts.</p>
     </div>
-    <p style="margin-top:22px">
-      The text goes to one Gemini call and is not stored. The report compares you with
-      the track's curriculum only. There is no job-postings corpus yet, so it makes no
-      claim about market demand or salary, and the page says so under every report.
-    </p>
+    <ol class="findings">
+      <li class="finding">
+        <div>
+          <h3>The review pass rewrote 266 of 645 drafts</h3>
+          <div class="prose">
+            <p>It re-estimated difficulty most often, then reworded right answers that gave themselves away. It rejected none: every question it saw was repaired or kept. A question can fall under more than one kind of change.</p>
+          </div>
+          <details>
+            <summary>Real examples, draft to shipped</summary>
+            <div class="prose">
+              <p>Hover or focus a bar to see the case behind it. One more: the right answer “The practical business impact of the effect size alongside its statistical significance” lost two words so it no longer stood out as the longest option. A batch of 5 drafts was never reviewed and never shipped.</p>
+            </div>
+          </details>
+        </div>
+        <figure class="chart">
+          <p class="chart-title">Questions changed, by kind of change</p>
+          <p class="chart-sub">Out of 645 shipped questions</p>
+          <ul class="rows"><li class="hi" data-tip="“What does p = 0.03 mean?”: share expected to answer right moved from 0.75 to 0.55. 97 priors went up, 93 down." tabindex="0"><span class="bl">Difficulty prior re-estimated</span><span class="bt" style="--w:100.0%"><span class="bf"></span></span><span class="bv">190</span></li><li class="hi" data-tip="The correct option lost two words, so it no longer stood out as the longest." tabindex="0"><span class="bl">Right answer reworded</span><span class="bt" style="--w:76.3%"><span class="bf"></span></span><span class="bv">145</span></li><li class="hi" data-tip="An off-topic wrong answer became a plausible one: the null and alternative hypotheses swapped." tabindex="0"><span class="bl">Only wrong options rewritten</span><span class="bt" style="--w:56.3%"><span class="bf"></span></span><span class="bv">107</span></li><li class="hi" data-tip="“whether 6 PM increases the open rate” became “changes”, to match a two-sided answer." tabindex="0"><span class="bl">Question rewritten</span><span class="bt" style="--w:11.1%"><span class="bf"></span></span><span class="bv">21</span></li><li class="hi" data-tip="A question on peeking at A/B results moved from “Sequential analysis” to “Data dredging”." tabindex="0"><span class="bl">Source replaced</span><span class="bt" style="--w:7.9%"><span class="bf"></span></span><span class="bv">15</span></li><li class="lo" data-tip="Every reviewed question was repaired or kept." tabindex="0"><span class="bl">Rejected</span><span class="bt" style="--w:0.0%"><span class="bf"></span></span><span class="bv">0</span></li></ul>
+          <figcaption>From <span class="mono">eval/review_pass.json</span>, run 5 November 2026.</figcaption>
+        </figure>
+      </li>
+
+      <li class="finding" id="keys">
+        <div>
+          <h3>It missed that 64% of right answers were option A</h3>
+          <div class="prose">
+            <p>The review read one question at a time, so it could not see a pattern across a bank. Always answering A would have scored about two in three. The app now shuffles options on every showing, and the stored bank deals right answers to A, B, C and D in turn.</p>
+          </div>
+          <details>
+            <summary>How it was found and fixed</summary>
+            <div class="prose">
+              <p>In 22 of the 29 subtopics, A was the answer more often than not. Since 4 November the app and the demo on this page shuffle the options each time a question is shown. On 5 November <span class="mono">scripts/rebalance_keys.py</span> (fixed seed) reordered the stored options so no letter holds more than 28% of any subtopic’s answers.</p>
+              <p>Before the reorder, 31 explanations named an option by letter (“Option D reverses the subtraction”). Those letters stopped matching once the app began shuffling, so the 31 now name the option by its content.</p>
+            </div>
+          </details>
+        </div>
+        <figure class="chart">
+          <p class="chart-title">Which letter holds the right answer</p>
+          <p class="chart-sub">Share of all 645 shipped questions</p>
+          <p class="grp">As drafted and reviewed</p>
+          <ul class="rows short"><li class="lo" data-tip="A: 415 of 645 questions" tabindex="0"><span class="bl">A</span><span class="bt ref" style="--w:64.3%;--ref:25%"><span class="bf"></span></span><span class="bv">64%</span></li><li class="lo" data-tip="B: 120 of 645 questions" tabindex="0"><span class="bl">B</span><span class="bt ref" style="--w:18.6%;--ref:25%"><span class="bf"></span></span><span class="bv">19%</span></li><li class="lo" data-tip="C: 74 of 645 questions" tabindex="0"><span class="bl">C</span><span class="bt ref" style="--w:11.5%;--ref:25%"><span class="bf"></span></span><span class="bv">11%</span></li><li class="lo" data-tip="D: 36 of 645 questions" tabindex="0"><span class="bl">D</span><span class="bt ref" style="--w:5.6%;--ref:25%"><span class="bf"></span></span><span class="bv">6%</span></li></ul>
+          <p class="grp">Stored now, after the 5 November reorder</p>
+          <ul class="rows short"><li class="hi" data-tip="A: 165 of 645 questions" tabindex="0"><span class="bl">A</span><span class="bt ref" style="--w:25.6%;--ref:25%"><span class="bf"></span></span><span class="bv">26%</span></li><li class="hi" data-tip="B: 164 of 645 questions" tabindex="0"><span class="bl">B</span><span class="bt ref" style="--w:25.4%;--ref:25%"><span class="bf"></span></span><span class="bv">25%</span></li><li class="hi" data-tip="C: 158 of 645 questions" tabindex="0"><span class="bl">C</span><span class="bt ref" style="--w:24.5%;--ref:25%"><span class="bf"></span></span><span class="bv">24%</span></li><li class="hi" data-tip="D: 158 of 645 questions" tabindex="0"><span class="bl">D</span><span class="bt ref" style="--w:24.5%;--ref:25%"><span class="bf"></span></span><span class="bv">24%</span></li></ul>
+          <p class="ref-note">25%, an even spread</p>
+          <figcaption>From <span class="mono">eval/review_pass.json</span> (<span class="mono">verified_key_position</span> and <span class="mono">shipped_key_position</span>).</figcaption>
+        </figure>
+      </li>
+
+      <li class="finding">
+        <div>
+          <h3>The longest option stopped giving the answer away</h3>
+          <div class="prose">
+            <p>Test writers tend to make the right answer the longest and most careful one, and models do too. In the drafts it was the longest option 37% of the time. After review it was 23%, about what chance gives with four options.</p>
+          </div>
+        </div>
+        <figure class="chart">
+          <p class="chart-title">Right answer is the longest option</p>
+          <p class="chart-sub">Share of questions</p>
+          <ul class="rows"><li class="lo" data-tip="241 of 650 drafts" tabindex="0"><span class="bl">Drafts</span><span class="bt ref" style="--w:37.1%;--ref:25%"><span class="bf"></span></span><span class="bv">37%</span></li><li class="hi" data-tip="148 of 645 shipped questions" tabindex="0"><span class="bl">Shipped</span><span class="bt ref" style="--w:22.9%;--ref:25%"><span class="bf"></span></span><span class="bv">23%</span></li></ul>
+          <p class="ref-note">25%, chance with four options</p>
+          <figcaption>241 of 650 drafts; 148 of 645 shipped questions.</figcaption>
+        </figure>
+      </li>
+    </ol>
   </div>
 </section>
 
-<!-- 03 -->
-<section class="sec" aria-labelledby="h-src">
-  <div>
-    <p class="label">Where the questions come from</p>
-    <h2 id="h-src">Every answer names the source it was written against</h2>
-    <p>
-      Answer a question and the explanation opens, right or wrong: which option was
-      correct, why the tempting one isn't, and the public reference behind it. The
-      placement question in the demo above cites Davis and Goadrich's 2006 paper on
-      precision-recall and ROC curves.
-    </p>
-    <p>
-      A multiple-choice question with a debatable key is worse than none, so the
-      pipeline assumes its own drafts are wrong. One model pass drafts questions in
-      difficulty bands. A second, independent pass checks each one for the usual
-      faults (an ambiguous key, a giveaway option length, trick phrasing) and repairs
-      or rejects it. In practice it rejected none of the 645 it saw and changed 365. The plan adds a person's sign-off before a question counts; as
-      noted above, the banks in the repo are still marked as waiting for it.
-    </p>
-    <figure>
-      <img src="reveal.jpg" width="1485" height="812" loading="lazy"
-        alt="A revealed answer marked Right, with an explanation of why ROC-AUC stays stable across prevalence while PR-AUC drops, followed by a cited source line naming Davis and Goadrich 2006." />
-      <figcaption>The reveal step, with the source line at the bottom.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- review pass -->
-<section class="sec" aria-labelledby="h-review">
-  <div>
-    <p class="label">Error analysis</p>
-    <h2 id="h-review">What the review pass fixed, and the bias it missed</h2>
-    <p>
-      The drafts and the reviewed versions are both kept, so the review pass can be read
-      as a diff. <span class="mono">eval/review_pass.py</span> pairs all 645 shipped questions
-      with their drafts and sorts the changes by kind. A question can fall under more than
-      one row.
-    </p>
-    <div class="tablewrap">
-      <table class="cov rev">
-        <thead><tr><th>Change</th><th class="n">Count</th><th>One real case, draft to shipped</th></tr></thead>
-        <tbody>
-          <tr><td>Difficulty prior re-estimated</td><td class="n">190</td><td>"What does p = 0.03 mean?": the share of professionals expected to answer right, 0.75 to 0.55. 97 priors went up, 93 down; median move 0.05.</td></tr>
-          <tr><td>Correct option reworded</td><td class="n">145</td><td>"The practical business impact of the effect <i>size</i> alongside its <i>statistical</i> significance" lost two words, so it no longer stood out as the longest.</td></tr>
-          <tr><td>Only distractors rewritten</td><td class="n">107</td><td>An off-topic wrong answer ("H0: the test result will replicate later") became a plausible one: the null and alternative swapped.</td></tr>
-          <tr><td>Question stem rewritten</td><td class="n">21</td><td>"whether 6 PM <i>increases</i> the open rate" became "<i>changes</i>", to match a two-sided key.</td></tr>
-          <tr><td>Source replaced</td><td class="n">15</td><td>A question on peeking at A/B results moved from "Sequential analysis" to "Data dredging", the page that describes the error.</td></tr>
-          <tr><td>Rejected</td><td class="n">0</td><td>Every reviewed question was repaired or kept. A batch of 5 drafts was never reviewed and never shipped.</td></tr>
-        </tbody>
-      </table>
+<section id="features" aria-labelledby="h-features">
+  <div class="container">
+    <div class="sec-head">
+      <h2 id="h-features">What you can do with it</h2>
+      <p>The check runs in the browser. Three features call a model: the résumé reader, the mock interview and a study guide.</p>
     </div>
-    <p>
-      The review pass looked at one question at a time, so it could not see a pattern across
-      a bank. As drafted, the correct option was <strong>A in 415 of 645 questions (64%)</strong>,
-      and the app showed options in the order they were stored, so always answering A got
-      about two in three right against one in four for a random guess. In 22 of the 29
-      subtopics A was the key more often than not. Since 4 November the app and the demo on
-      this page shuffle the options each time a question is shown. On 5 November
-      <span class="mono">scripts/rebalance_keys.py</span> (fixed seed) reordered the stored
-      options so that each subtopic deals its keys to A, B, C and D in turn; no letter now
-      holds more than 28% of any subtopic's keys. Before reordering, 31 explanations named an
-      option by letter ("Option D reverses the subtraction"). Those letters had already
-      stopped matching once the app began shuffling, so the 31 now name the option by its
-      content instead.
-    </p>
-    <figure class="chart" id="keys">
-      <div class="keybars" role="img" aria-label="Answer key position across 645 shipped questions. As drafted: A 415, B 120, C 74, D 36. Stored now, after the 5 November reorder: A 165, B 164, C 158, D 158.">
-        <p class="kg">As drafted and reviewed</p>
-        <div class="kb"><span class="kl">A</span><span class="kt"><span class="kf" style="width:64.3%"></span></span><span class="kn">415</span></div>
-        <div class="kb"><span class="kl">B</span><span class="kt"><span class="kf" style="width:18.6%"></span></span><span class="kn">120</span></div>
-        <div class="kb"><span class="kl">C</span><span class="kt"><span class="kf" style="width:11.5%"></span></span><span class="kn">74</span></div>
-        <div class="kb"><span class="kl">D</span><span class="kt"><span class="kf" style="width:5.6%"></span></span><span class="kn">36</span></div>
-        <p class="kg">Stored now, after the 5 November reorder</p>
-        <div class="kb"><span class="kl">A</span><span class="kt"><span class="kf" style="width:25.6%"></span></span><span class="kn">165</span></div>
-        <div class="kb"><span class="kl">B</span><span class="kt"><span class="kf" style="width:25.4%"></span></span><span class="kn">164</span></div>
-        <div class="kb"><span class="kl">C</span><span class="kt"><span class="kf" style="width:24.5%"></span></span><span class="kn">158</span></div>
-        <div class="kb"><span class="kl">D</span><span class="kt"><span class="kf" style="width:24.5%"></span></span><span class="kn">158</span></div>
-        <div class="kb kc"><span></span><span class="kt"><span class="kcl">25%: an even spread</span></span><span></span></div>
-      </div>
-      <figcaption>Which letter holds the right answer, all 645 shipped questions. Bars are shares of 645. From <span class="mono">eval/review_pass.json</span> (<span class="mono">verified_key_position</span> and <span class="mono">shipped_key_position</span>), run 5 November 2026.</figcaption>
-    </figure>
+    <ul class="features">
+      <li>
+        <img src="resume-c.jpg" width="700" height="460" loading="lazy" alt="A track page showing a parsed résumé with extracted skill chips including SQL, Tableau, Excel, Redshift and window functions, above six track subtopics each badged From resume with a Verify button." />
+        <h3>Turn a résumé into a checklist</h3>
+        <p class="st off" data-llm>Paused</p>
+        <p>Paste or photograph a résumé and it marks which of a career track’s six topics you claim, each with a Verify button. The text goes to one model call and is not stored.</p>
+      </li>
+      <li>
+        <img src="reveal-c.jpg" width="700" height="460" loading="lazy" alt="A revealed answer marked Right, with an explanation of why ROC-AUC stays stable across prevalence while PR-AUC drops, followed by a cited source line naming Davis and Goadrich 2006." />
+        <h3>See why, with a source</h3>
+        <p>Every answer opens an explanation, right or wrong: which option was correct, why the tempting one isn’t, and the public reference it was written against.</p>
+      </li>
+      <li>
+        <img src="map.jpg" width="700" height="460" loading="lazy" alt="The rule-written diagnosis for a clean 6 out of 6, above the knowledge map: eight concepts linked by prerequisites, five strong and three dashed as not yet tested." />
+        <h3>Read the knowledge map</h3>
+        <p>Every concept in the topic, colored by how you did, with prerequisite links. Tap one for a definition and fresh questions. A short diagnosis underneath is written by rules, not by a model.</p>
+      </li>
+      <li>
+        <img src="capstone-c.jpg" width="700" height="460" loading="lazy" alt="The bottom of a track page showing subtopics badged From resume with Verify buttons, and a locked Mock interview capstone panel reading unlocks when all 6 topics are assessed, marked 0 of 6." />
+        <h3>Finish a track to open a mock interview</h3>
+        <p class="st off" data-llm>Paused</p>
+        <p>Six to eight turns pitched at the level your results showed, with follow-ups when an answer is thin, ending in a scorecard. Answers are fenced off against prompt injection, and a test checks the rule is in the prompt.</p>
+      </li>
+      <li>
+        <img src="progress-c.jpg" width="700" height="460" loading="lazy" alt="The Your progress page showing checks completed, topics attempted and average score, a history list with dates and scores, and Export my data and Clear everything buttons." />
+        <h3>Keep your data in the browser</h3>
+        <p>No accounts. Everything sits in one localStorage key, with buttons to export it or delete it. The only central record is an anonymous answer log.</p>
+      </li>
+      <li>
+        <img src="explore-c.jpg" width="920" height="605" loading="lazy" alt="The Explore page listing live topics grouped by field: Machine Learning and AI, SQL and Data Tools, Finance and Markets, Statistics and Experimentation, with plus-more-coming labels on the incomplete fields." />
+        <h3>Browse 29 live topics</h3>
+        <p>Ready topics come first, and each field says how many are still coming. Works from the keyboard: A to D, then Return.</p>
+      </li>
+    </ul>
   </div>
 </section>
 
-<!-- 04 -->
-<section class="sec" aria-labelledby="h-map">
-  <div>
-    <p class="label">What you get back</p>
-    <h2 id="h-map">A map of the topic, under the mark out of six</h2>
-    <p>
-      The score is one line. Below it is the knowledge map: every concept in the topic,
-      colored by how you did on the questions that touched it, with the prerequisite
-      links drawn in. Concepts your six questions never reached stay dashed. Tap a node
-      for what the concept is and a way back into fresh questions on it. Under the map
-      sits a short diagnosis written by rules, not by a model.
-    </p>
-    <div class="pair">
-      <figure>
-        <img src="results.jpg" width="1485" height="812" loading="lazy"
-          alt="A finished check on Model evaluation scoring 6 out of 6, above a knowledge map of eight concepts colored strong or left dashed as not yet tested." />
-        <figcaption>Six for six, with three concepts still untested.</figcaption>
-      </figure>
-      <figure>
-        <img src="concept.jpg" width="1485" height="812" loading="lazy"
-          alt="The knowledge map with a concept dialog open for ROC-AUC vs PR Curve, marked strong, explaining the difference between the two curves and offering a Take it again button." />
-        <figcaption>Any node opens into a definition and a retake.</figcaption>
-      </figure>
+<section id="how" aria-labelledby="h-how">
+  <div class="container">
+    <div class="sec-head">
+      <h2 id="h-how">How it works</h2>
     </div>
-    <blockquote class="quote">
-      <p>A clean 6/6. You handled ROC-AUC vs PR Curve, the hardest idea in this set,
-        without slipping. Take it again to cover confusion matrix; a perfect run on
-        fresh questions is the real test.</p>
-      <cite>The diagnosis the app wrote for that run</cite>
-    </blockquote>
-  </div>
-</section>
+    <div class="how">
+      <section aria-labelledby="h-elo">
+        <h3 id="h-elo">Difficulty is plain Elo arithmetic</h3>
+        <div>
+          <div class="prose">
+            <p>Each question carries a prior <span class="mono">p</span>: the share of median professionals expected to get it right. That becomes an item rating. Your rating starts at 1350, 1500 or 1650 from the placement answer and moves by at most 48 points per answer.</p>
+          </div>
+          <div class="formulae">
+            <div><code>R_item = 1500 − 400 · log10(p / (1 − p))</code><span>A question’s rating from its prior. p = 0.5 gives 1500.</span></div>
+            <div><code>E = 1 / (1 + 10^((R_item − R_you) / 400))</code><span>Your chance of a right answer.</span></div>
+            <div><code>R_you ← R_you + 48 · (correct − E)</code><span>Your update after each answer. Built; the demo uses it.</span></div>
+            <div class="planned"><code>K_item = 32 / (1 + n/40)</code><span><b>Planned, not built.</b> Item ratings would move toward real answer rates as each collects n answers.</span></div>
+          </div>
+          <figure class="ichart" id="elo-chart">
+            <p class="chart-title">A hard question pays more for a right answer and costs less for a wrong one</p>
+            <p class="chart-sub">Points your rating moves for one answer, against the question’s rating. Grey bars are the 645 questions, placed by their priors.</p>
+            <div class="chart-ctl">
+              <label for="elo-r">Your rating going in: <b id="elo-r-v">1500</b></label>
+              <input type="range" id="elo-r" min="1200" max="1800" step="10" value="1500" />
+            </div>
+            <div class="chart-body"><svg id="elo-svg" viewBox="0 0 640 300" role="img" aria-labelledby="elo-desc"><desc id="elo-desc">Two curves: the gain for a right answer rises from about 10 to 40 points as question rating rises from 1200 to 1700, and the loss for a wrong answer falls in size over the same range. Most of the 645 questions sit between ratings 1300 and 1650.</desc></svg></div>
+            <div class="readout" id="elo-read" aria-live="polite">Move across the chart, or focus it and use the arrow keys.</div>
+          </figure>
+        </div>
+      </section>
 
-<!-- 05 -->
-<section class="sec" aria-labelledby="h-elo">
-  <div>
-    <p class="label">How difficulty is set</p>
-    <h2 id="h-elo">Plain Elo arithmetic, and one part still to build</h2>
-    <p>
-      Each question carries a prior <span class="mono">p</span>: the estimated share of
-      median professionals who get it right, set when it is drafted and re-estimated
-      by the review pass. That becomes an item rating. Your session rating starts at
-      1350, 1500 or 1650 depending on the placement answer and moves after every
-      answer by at most 48 points.
-    </p>
-    <div class="formulae">
-      <div><code>R_item = 1500 − 400 · log10(p / (1 − p))</code><span>A question's rating from its prior. p = 0.5 gives 1500.</span></div>
-      <div><code>E = 1 / (1 + 10^((R_item − R_you) / 400))</code><span>The chance the model gives you of answering it right.</span></div>
-      <div><code>R_you ← R_you + 48 · (correct − E)</code><span>Your update after each answer. Built; it is what the demo uses.</span></div>
-      <div class="planned"><code>K_item = 32 / (1 + n/40)</code><span><b>Planned, not built.</b> Item ratings would move toward real answer rates, in steps that shrink as an item collects n answers. The answer log it needs is being collected again since the database was restored on 5 December 2026.</span></div>
+      <section aria-labelledby="h-pct">
+        <h3 id="h-pct">No percentile until 30 people have taken a check</h3>
+        <div>
+          <div class="prose">
+            <p>A percentile places your final rating against every session on that topic in a rolling 90-day window. Below <b>30 sessions</b> the result says “early data” and shows no number. Your first attempt fixes it, so retakes can’t shop for a better rank.</p>
+          </div>
+          <details>
+            <summary>Why every topic is back at early data</summary>
+            <div class="prose">
+              <p>Sessions live in Supabase, whose free tier pauses a project after seven days without activity. A twice-weekly keep-alive job checks the response bodies, not just status codes, because its first version passed for three weeks while the database was down. It failed, correctly, on every run from 6 August 2026 until GitHub switched the schedule off after 19 October. The project was restored on 5 December 2026 and the job switched back on, but the 90-day window was empty by then.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-cov">
+        <h3 id="h-cov">385 subtopics catalogued, 29 with questions</h3>
+        <div>
+          <div class="prose">
+            <p>A subtopic goes live when its bank reaches 12 questions, and a build script works out field and track status from whatever banks exist. Four career tracks are complete: Data Analyst, Data Scientist/ML, BI Analyst and Business/Product Analytics.</p>
+          </div>
+          <figure class="ichart" id="cov">
+            <p class="chart-title">Statistics and SQL are complete; 41 of 46 fields have nothing live yet</p>
+            <p class="chart-sub">Each bar is a field’s catalogued subtopics; the filled part is the share with a live bank. From <span class="mono">content/manifest.json</span>.</p>
+            <div class="chart-ctl">
+              <span>Sort</span>
+              <span class="seg" role="group" aria-label="Sort fields">
+                <button type="button" data-sort="live" aria-pressed="true">Live first</button>
+                <button type="button" data-sort="size" aria-pressed="false">Catalog size</button>
+                <button type="button" data-sort="name" aria-pressed="false">A to Z</button>
+              </span>
+            </div>
+            <table class="cov">
+              <thead><tr><th scope="col">Field</th><th scope="col">Live</th><th scope="col"><span class="sr">Bar</span></th></tr></thead>
+              <tbody id="cov-body"></tbody>
+            </table>
+            <div class="cov-more"><span id="cov-note"></span><button type="button" class="btn small" id="cov-all" aria-expanded="false">Show all 46 fields</button></div>
+          </figure>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-stack">
+        <h3 id="h-stack">Free tiers, and a quiz that needs no server</h3>
+        <div>
+          <div class="prose">
+            <p>It costs <b>$0 a month</b>. Questions ship as static JSON, and scoring, the map and the diagnosis run in the browser. That is why the demo above works, and why checks kept working while the database was paused.</p>
+          </div>
+          <dl class="specs">
+            <div><dt>Frontend</dt><dd>React, Vite and TypeScript, built to static files on GitHub Pages.</dd></div>
+            <div><dt>API</dt><dd>Python FastAPI on a free Hugging Face Space. Percentiles and the three model features only.</dd></div>
+            <div><dt>Sessions</dt><dd>Supabase Postgres, free tier, through a 40-line standard-library PostgREST client after the official SDK misread the new key format.</dd></div>
+            <div><dt>Model</dt><dd>Gemini 2.5 Flash on the free tier over plain REST, thinking tokens off so answers aren’t cut short. Median time over five live calls each: résumé report 0.98 s, interview turn 1.0 s, study guide 1.9 s.</dd></div>
+            <div><dt>Questions</dt><dd>Drafted in difficulty bands, checked by an independent model pass, each tied to a named public source. Curricula checked against Coursera, edX and Kaplan.</dd></div>
+          </dl>
+        </div>
+      </section>
     </div>
-
-    <figure class="chart" id="elo-chart">
-      <div class="chart-head">
-        <p class="chart-title">A hard question pays more for a right answer and costs less for a wrong one</p>
-        <p class="chart-sub">Points your rating moves for one answer (up the side) against the question's rating (along the bottom, harder to the right). The grey bars are the 645 questions in the repo, placed by their priors.</p>
-      </div>
-      <div class="chart-ctl">
-        <label for="elo-r">Your rating going in: <b id="elo-r-v">1500</b></label>
-        <input type="range" id="elo-r" min="1200" max="1800" step="10" value="1500" />
-      </div>
-      <div class="chart-body"><svg id="elo-svg" viewBox="0 0 640 300" role="img" aria-labelledby="elo-desc"><desc id="elo-desc">Two curves: the gain for a right answer rises from about 10 to 40 points as question rating rises from 1200 to 1700, and the loss for a wrong answer falls in size over the same range. Most of the 645 questions sit between ratings 1300 and 1650.</desc></svg></div>
-      <div class="readout" id="elo-read" aria-live="polite">Move across the chart, or focus it and use the arrow keys.</div>
-    </figure>
-    <p style="margin-top:20px">
-      Only first exposures would feed recalibration, so retaking a topic can't skew an
-      item's statistics. The app's <a href="../methodology">How this works page</a> sets
-      all of this out, formulas included.
-    </p>
   </div>
 </section>
 
-<!-- 06 -->
-<section class="sec" aria-labelledby="h-pct">
-  <div>
-    <p class="label">The number it won't invent</p>
-    <h2 id="h-pct">No percentile until 30 people have taken the check</h2>
-    <p>
-      A percentile here means your final rating placed against every logged session on
-      that subtopic in a rolling 90-day window. Below <strong>30 sessions</strong> the
-      result says "early data" and gives no number. Your first attempt fixes the
-      percentile, so retakes draw unseen questions without letting you shop for a
-      better rank. The community dashboard follows the same rule and says plainly that
-      it has nothing to show yet.
-    </p>
-    <p>
-      The sessions behind all of this live in Supabase, and the free tier pauses a
-      project after seven days without activity. A twice-weekly keep-alive job pings the
-      API and checks the response bodies, not just the status codes, because the first
-      version of that job passed for three weeks while the database was down. It
-      failed, correctly, on every run from 6 August 2026, when the project paused again,
-      until GitHub switched the schedule off for inactivity after the 19 October run. The
-      project was restored on 5 December 2026 and the job switched back on. The 90-day
-      window it counts from was empty by then, so every subtopic starts again at "early data".
-    </p>
-    <figure>
-      <img src="dashboard.jpg" width="1485" height="812" loading="lazy"
-        alt="The Live dashboard page, badged beta early data, saying the community counters switch on once the beta has real traffic to report and that there are no fake numbers in the meantime." />
-      <figcaption>The dashboard says when it is empty.</figcaption>
-    </figure>
+<section id="limits" aria-labelledby="h-limits">
+  <div class="container">
+    <div class="sec-head">
+      <h2 id="h-limits">What it doesn’t do yet</h2>
+    </div>
+    <ul class="limits">
+      <li><b>No person has signed off a question</b><span>The plan adds a human review before a question counts. Every bank is still marked pending.</span></li>
+      <li><b>Item ratings don’t learn from answers</b><span>Recalibration is planned, not built. The answer log it needs started again on 5 December 2026.</span></li>
+      <li><b>No market data</b><span>The résumé report compares you with a track’s curriculum only. There is no job-postings corpus, so it says nothing about demand or salary.</span></li>
+      <li><b>Free-tier ceilings</b><span>The model features share 1,200 calls a day, and each person gets 10 résumé reports, 10 study guides and 30 interview turns an hour.</span></li>
+    </ul>
   </div>
 </section>
-
-<!-- 07 -->
-<section class="sec" aria-labelledby="h-cov">
-  <div>
-    <p class="label">How much is live</p>
-    <h2 id="h-cov">385 subtopics catalogued, 29 with questions</h2>
-    <p>
-      <span class="mono">content/catalog.json</span> lists 385 subtopics across 46
-      fields and 117 career tracks. A subtopic goes live when its bank reaches 12
-      questions, and a build script works out field and track status
-      from whatever banks exist, so nothing is flipped by hand. Four tracks are
-      complete (Data Analyst, Data Scientist/ML, BI Analyst, Business/Product
-      Analytics) and 42 more are partly covered.
-    </p>
-    <figure class="chart" id="cov">
-      <div class="chart-head">
-        <p class="chart-title">Statistics and SQL are complete; 41 of 46 fields have nothing live yet</p>
-        <p class="chart-sub">Each bar is a field's catalogued subtopics; the filled part is the share with a live question bank. From <span class="mono">content/manifest.json</span>.</p>
-      </div>
-      <div class="chart-ctl">
-        <span>Sort:</span>
-        <span class="seg" role="group" aria-label="Sort fields">
-          <button type="button" data-sort="live" aria-pressed="true">Live first</button>
-          <button type="button" data-sort="size" aria-pressed="false">Catalog size</button>
-          <button type="button" data-sort="name" aria-pressed="false">A to Z</button>
-        </span>
-      </div>
-      <table class="cov">
-        <thead><tr><th scope="col">Field</th><th scope="col">Live of catalogued</th><th scope="col"><span class="sr">Bar</span></th></tr></thead>
-        <tbody id="cov-body"></tbody>
-      </table>
-      <div class="cov-more"><span id="cov-note"></span><button type="button" class="btn ghost" id="cov-all" aria-expanded="false">Show all 46 fields</button></div>
-    </figure>
-    <figure>
-      <img src="explore.jpg" width="1485" height="812" loading="lazy"
-        alt="The Explore page listing live topics grouped by field: Machine Learning and AI, SQL and Data Tools, Finance and Markets, Statistics and Experimentation, with plus-more-coming labels on the incomplete fields." />
-      <figcaption>The Explore page lists ready topics first and says how many are still coming.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- 08 -->
-<section class="sec" aria-labelledby="h-int">
-  <div>
-    <p class="label">The capstone</p>
-    <h2 id="h-int">A mock interview that asks the second question</h2>
-    <p>
-      Assess all six topics in a track and a mock interview unlocks: six to eight turns
-      of text, pitched at the level your results showed rather than the one you
-      claimed, ending in a scorecard by dimension. It follows up when an answer is thin.
-      In testing, a deliberately vague answer was flagged and scored low across several
-      follow-ups. The server keeps no session; the browser resends the transcript each
-      turn. Candidate answers are wrapped in tags under a rule against prompt
-      injection, and a backend test checks that the rule is in the prompt.
-    </p>
-    <p>
-      The third model feature is a study guide: a downloadable Markdown plan for a whole
-      track, built from your per-concept results and, where they exist, your résumé and
-      interview. All three share one Gemini helper with a daily cap of 1,200 calls,
-      shown on the methodology page as a capacity meter.
-    </p>
-    <figure>
-      <img src="capstone.jpg" width="1485" height="812" loading="lazy"
-        alt="The bottom of a track page showing six subtopics badged From resume with Verify buttons, and a locked Mock interview capstone panel reading unlocks when all 6 topics are assessed, marked 0 of 6." />
-      <figcaption>Locked at 0 of 6. Finishing the track opens it.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- 09 -->
-<section class="sec" aria-labelledby="h-data">
-  <div>
-    <p class="label">Your data</p>
-    <h2 id="h-data">One browser key, an export button and an erase button</h2>
-    <p>
-      There are no accounts. Everything you do is kept in one localStorage key
-      (<span class="mono">sc_v1</span>). The Progress page lists every check with its
-      date and score and has two buttons: take it all away as a file, or delete it.
-      The only central record is an anonymous answer log (question, right or wrong,
-      time taken), which is what percentiles and the planned recalibration run on.
-    </p>
-    <figure>
-      <img src="progress.jpg" width="1485" height="812" loading="lazy"
-        alt="The Your progress page showing checks completed, topics attempted and average score, a history list with dates and scores, and Export my data and Clear everything buttons." />
-      <figcaption>"Everything below lives only in this browser."</figcaption>
-    </figure>
-    <p style="margin-top:22px">
-      Smaller things: the whole check works from the keyboard (A to D, then Return);
-      the placement can be skipped by picking a level; a résumé photo is read the same
-      way as pasted text; and a track with only some banks ready carries a readiness
-      badge instead of failing halfway through.
-    </p>
-  </div>
-</section>
-
-<!-- 10 -->
-<section class="sec" aria-labelledby="h-stack">
-  <div>
-    <p class="label">What it runs on</p>
-    <h2 id="h-stack">Free tiers, and a quiz loop that needs no server</h2>
-    <p>
-      Questions ship as static JSON, and scoring, the knowledge map and the diagnosis
-      all run in the browser. That is why the demo above works and why the app's checks
-      kept working while the database was paused: only percentiles and the model features
-      need the backend.
-    </p>
-    <dl class="specs">
-      <div><dt>Frontend</dt><dd>React, Vite and TypeScript, built to static files on GitHub Pages.</dd></div>
-      <div><dt>API</dt><dd>Python FastAPI on a free Hugging Face Space. Percentiles and the three model features only.</dd></div>
-      <div><dt>Session store</dt><dd>Supabase Postgres, free tier, reached through a 40-line standard-library PostgREST client after the official SDK misread the new key format. Paused from August to 5 December 2026, then restored.</dd></div>
-      <div><dt>Model features</dt><dd>Gemini 2.5 Flash on the free tier over plain REST, with thinking tokens off so answers aren't cut short.</dd></div>
-      <div><dt>Questions</dt><dd>Drafted in difficulty bands, checked by an independent model pass, each tied to a named public source. Curricula referenced against Coursera, edX and Kaplan.</dd></div>
-    </dl>
-  </div>
-</section>
-
 </main>
 
-<section class="close">
-  <h2>Find out which half of the résumé holds up</h2>
-  <div class="cta">
-    <a class="btn" href="../">Take a 2-minute check</a>
-    <a href="../methodology">Read how it works first</a>
+<section class="close" aria-labelledby="h-close">
+  <div class="container">
+    <h2 id="h-close">Find out which half of the résumé holds up</h2>
+    <div class="actions">
+      <a class="btn primary" href="../">Take a 2-minute check</a>
+      <a href="../methodology">Read how it works first</a>
+    </div>
   </div>
 </section>
 
 <footer>
-  <p>SkillCompass · <a href="../">App</a> · <a href="../methodology">How this works</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="https://github.com/lyhjeremy/skill-compass">Source</a></p>
-  <p>Screenshots are captures of the running app. Counts come from <span class="mono">content/catalog.json</span>, <span class="mono">content/manifest.json</span> and the question banks, as of 28 October 2026. Review-pass and answer-key counts come from <span class="mono">eval/review_pass.json</span>, run 5 November 2026.</p>
+  <div class="container">
+    <nav aria-label="Footer"><a href="../">App</a><a href="../methodology">How this works</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="https://github.com/lyhjeremy/skill-compass">Source</a><a href="https://lyhjeremy.com/">Jeremy Lee</a></nav>
+    <p>Screenshots are captures of the running app. Counts come from <span class="mono">content/catalog.json</span>, <span class="mono">content/manifest.json</span> and the question banks, as of 28 October 2026. Review-pass and answer counts come from <span class="mono">eval/review_pass.json</span>, run 5 November 2026.</p>
+  </div>
 </footer>
-
-</div>
 
 <script>
 (function () {
@@ -770,8 +431,8 @@
       step.textContent = label;
       q.textContent = "";
       var meta = st.phase === "placement"
-        ? "Placement question · prior p = " + item.p.toFixed(2) + " · rating " + fmt(itemRating(item.p))
-        : "Question " + (st.idx + 1) + " of 6 · prior p = " + item.p.toFixed(2) + " · rating " + fmt(itemRating(item.p));
+        ? "Placement question, prior p = " + item.p.toFixed(2) + ", rating " + fmt(itemRating(item.p))
+        : "Question " + (st.idx + 1) + " of 6, prior p = " + item.p.toFixed(2) + ", rating " + fmt(itemRating(item.p));
       h("p", "q-meta", meta, q);
       h("p", "q-stem", item.s, q);
       var ul = h("ul", "opts", null, q);
@@ -847,7 +508,7 @@
       q.textContent = "";
       var right = st.answers.filter(function (a) { return a.ok; }).length;
       var fin = st.ratings[st.ratings.length - 1];
-      h("p", "q-meta", "Model evaluation · " + st.variant + " set", q);
+      h("p", "q-meta", "Model evaluation, " + st.variant + " set", q);
       h("p", "big", right + "/6", q);
       h("p", "q-stem", "Final session rating " + fmt(fin) + ", from a start of " + st.ratings[0] +
         ". In the app this is the number a percentile would be computed on, once a subtopic has 30 logged sessions.", q);
@@ -1035,6 +696,47 @@
     more.addEventListener("click", function () { all = !all; render(); });
     render();
   })();
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  // tooltips on chart rows
+  var tip = document.createElement("div"); tip.className = "tip"; tip.setAttribute("role", "status"); tip.hidden = true; document.body.appendChild(tip);
+  function show(el) { tip.textContent = el.getAttribute("data-tip"); tip.hidden = false; var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.top - h - 10; if (y < 8) y = r.bottom + 10; tip.style.transform = "translate(" + x + "px," + y + "px)"; }
+  function hide() { tip.hidden = true; }
+  document.addEventListener("pointerover", function (ev) { var t = ev.target.closest && ev.target.closest("[data-tip]"); if (t) show(t); });
+  document.addEventListener("pointerout", function (ev) { if (ev.target.closest && ev.target.closest("[data-tip]")) hide(); });
+  document.addEventListener("focusin", function (ev) { var t = ev.target.closest && ev.target.closest("[data-tip]"); if (t) show(t); else hide(); });
+  addEventListener("scroll", hide, { passive: true });
+
+  // theme toggle
+  var root = document.documentElement, btn = document.getElementById("theme-toggle");
+  function dark() { var t = root.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+  function render() { btn.textContent = dark() ? "Light" : "Dark"; btn.setAttribute("aria-pressed", dark() ? "true" : "false"); }
+  btn.hidden = false; render();
+  btn.addEventListener("click", function () { var next = dark() ? "light" : "dark"; root.setAttribute("data-theme", next); try { localStorage.setItem("theme", next); } catch (err) {} render(); });
+
+  // the chapter in view
+  var links = Array.prototype.slice.call(document.querySelectorAll(".chapters a"));
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) return; links.forEach(function (a) { a.setAttribute("aria-current", a.getAttribute("href") === "#" + e.target.id ? "true" : "false"); }); });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    links.forEach(function (a) { var s = document.querySelector(a.getAttribute("href")); if (s) io.observe(s); });
+    var first = document.getElementById("try");
+    addEventListener("scroll", function () { if (first.getBoundingClientRect().top > innerHeight * 0.45) links.forEach(function (a) { a.setAttribute("aria-current", "false"); }); }, { passive: true });
+  }
+
+  // live status from the API's health check
+  function set(el, ok, txt, tEl) { if (!el) return; el.classList.remove("off", "wait"); if (!ok) el.classList.add("off"); if (tEl && txt) tEl.textContent = txt; }
+  fetch("https://lyhjeremy-skillcompass-api.hf.space/api/health", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    set(document.getElementById("st-db"), !!d.supabase, d.supabase ? "Logging answers for percentiles." : "Not reachable right now. The quiz still works.", document.getElementById("st-db-t"));
+    set(document.getElementById("st-llm"), !!d.llm, d.llm ? "Working. These three features call a model." : null, document.getElementById("st-llm-t"));
+    Array.prototype.forEach.call(document.querySelectorAll("[data-llm]"), function (c) { if (d.llm) { c.classList.remove("off"); c.textContent = "Working"; } });
+    document.getElementById("status-when").textContent = "Checked live just now";
+  }).catch(function () {});
 })();
 </script>
 </body>
