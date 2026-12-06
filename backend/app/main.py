@@ -24,7 +24,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="SkillCompass API", version="0.4.1")  # bump on every deploy — health exposes this
+app = FastAPI(title="SkillCompass API", version="0.4.2")  # bump on every deploy — health exposes this
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["https://lyhjeremy.github.io", "http://localhost:5173", "http://localhost:4173"],
@@ -130,7 +130,7 @@ def gemini_generate(prompt: str, max_tokens: int = 512, json_mode: bool = False,
     if not _retried:
         track_gemini_call()
     url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-           f"{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}")
+           f"{GEMINI_MODEL}:generateContent")
     # gemini-2.5-flash spends output-token budget on invisible "thinking" tokens
     # by default, which was silently eating the entire maxOutputTokens budget
     # before any visible text got generated (confirmed via finishReason=MAX_TOKENS
@@ -141,7 +141,7 @@ def gemini_generate(prompt: str, max_tokens: int = 512, json_mode: bool = False,
         gen_config["responseMimeType"] = "application/json"
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
                         "generationConfig": gen_config}).encode()
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=20) as resp:
             data = json.loads(resp.read())
@@ -175,7 +175,7 @@ def gemini_generate_vision(image_base64: str, mime_type: str, prompt: str,
     if not _retried:
         track_gemini_call()
     url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-           f"{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}")
+           f"{GEMINI_MODEL}:generateContent")
     gen_config = {"maxOutputTokens": max_tokens, "thinkingConfig": {"thinkingBudget": 0}}
     body = json.dumps({
         "contents": [{"parts": [
@@ -184,7 +184,7 @@ def gemini_generate_vision(image_base64: str, mime_type: str, prompt: str,
         ]}],
         "generationConfig": gen_config,
     }).encode()
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY}, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             data = json.loads(resp.read())
@@ -357,7 +357,7 @@ def health():
                 _health_cache["llm"] = ok
                 _health_cache["llm_error"] = None if ok else f"unexpected reply: {reply[:80]!r}"
             except Exception as e:
-                _health_cache["llm"], _health_cache["llm_error"] = False, str(e)
+                _health_cache["llm"], _health_cache["llm_error"] = False, f"{gemini_error_reason(e)} ({str(e).split(':')[0][:20]})"
         _health_cache["ts"] = time.time()
     out["supabase"] = bool(_health_cache["supabase"])
     out["supabase_error"] = _health_cache["supabase_error"]
